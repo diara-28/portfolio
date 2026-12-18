@@ -143,32 +143,30 @@ const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
 })();
 
 /* ============================================================
-   7. CONTACT FORM  (simulated submission)
+   7. CONTACT FORM  (opens a prefilled WhatsApp message)
    ============================================================ */
 (function initForm() {
   const form   = $('#contactForm');
   const status = $('#formStatus');
   if (!form) return;
 
-  form.addEventListener('submit', async e => {
+  form.addEventListener('submit', e => {
     e.preventDefault();
-    const btn = form.querySelector('button[type="submit"]');
+    if (!form.reportValidity()) return;
 
-    /* Loading state */
-    btn.disabled = true;
-    btn.textContent = 'Sending...';
+    const whatsappNumber = '2349037509328';
+    const message = [
+      `Name: ${$('#fname', form).value} ${$('#lname', form).value}`,
+      `Email: ${$('#femail', form).value}`,
+      `Subject: ${$('#fsubject', form).value}`,
+      '',
+      $('#fmessage', form).value
+    ].join('\n');
+    const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
 
-    /* Simulate async send */
-    await new Promise(r => setTimeout(r, 1500));
-
-    /* Swap to success */
     status.className = 'form-status success';
-    status.textContent = 'Message received. I will get back to you soon.';
-    form.reset();
-    btn.textContent = 'Send Message';
-    btn.disabled = false;
-
-    setTimeout(() => { status.className = 'form-status'; }, 6000);
+    status.textContent = 'WhatsApp is opening with your message. Review it and tap Send to deliver.';
+    window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
   });
 })();
 
